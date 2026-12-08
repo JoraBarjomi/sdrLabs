@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" overflow="visible" color="rgb(255, 255, 255)">
+<defs>color="rgb(255, 255, 255)"
+<filter id="rss-depth-sh" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+<feDropShadow dx="0" dy="1" stdDeviation="0.9" flood-color="currentColor" flood-opacity="0.35"/>
+</filter>
+</defs>
+<g filter="url(#rss-depth-sh)">
+<g opacity="0.45">
+<g transform="translate(1.27 1.27)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(1.13 1.13)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.99 0.99)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.85 0.85)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.71 0.71)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.57 0.57)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.42 0.42)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.28 0.28)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+<g transform="translate(0.14 0.14)">
+<path d="M4.3 19.7L5.95 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
+</g>
+</g>
+<defs>
+<filter id="rss-depth-f-sh" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">
+<feDropShadow dx="0" dy="1" stdDeviation="0.9" flood-color="currentColor" flood-opacity="0.35"/>
+</filter>
+</defs>
+<g filter="url(#rss-depth-f-sh)">
+<g fill="none" stroke="currentColor" stroke-width="2.34" stroke-linecap="butt" stroke-linejoin="miter">
+<path d="M4.3 19.7L5.95 19.7"/>
+<path d="M4.3 12C8.553 12 12 15.447 12 19.7"/>
+<path d="M4.3 4.3C12.805 4.3 19.7 11.195 19.7 19.7"/>
+</g>
+</g>
+</g>
+</svg>
