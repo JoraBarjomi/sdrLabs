@@ -1,12 +1,10 @@
 <div style="text-align: center; margin-top: 150px; margin-bottom: 250px;">
-<div style="text-align: center; margin-top: 150px; margin-bottom: 250px;">
-<div style="text-align: center; margin-top: 150px; margin-bottom: 250px;">
   <p style="font-size: 14px; text-transform: uppercase; letter-spacing: 2px;">Федеральное государственное образовательное бюджетное
 учреждение высшего образования
 «Сибирский государственный университет телекоммуникаций и
 информатики» (ФГОБУ ВО «СибГУТИ»)</p>
-  <h1 style="font-size: 36px; margin-top: 40px;">Отчет SDR №6 </h1>
-  <p style="font-size: 18px; color: gray;">Разработка GUI-анализатора и приём сырого QPSK-сигнала</p>
+  <h1 style="font-size: 36px; margin-top: 40px;">Отчет SDR №6</h1>
+  <p style="font-size: 18px; color: gray;">Приём-передача сэмплов на 2 SDR. Свертка.</p>
 </div>
 
 <div style="text-align: right; margin-right: 50px;">
@@ -18,61 +16,132 @@
   <p>Новосибирск — 2026</p>
 </div>
 
-<div style="page-break-after: always;"></div></div></div>
+<div style="page-break-after: always;"></div>
 
 ---
 
 ### Выполнение работы:
 
-#### 1. Разработка графического интерфейса (GUI)
+На этой неделе продолжили работу с двумя PlutoSDR. Программа была разделена на два процесса: один работает в режиме `tx`, второй в режиме `rx`. Чтобы каждый процесс открывал своё устройство, в аргументах передавался IP-адрес:
 
-Для наглядного анализа принимаемого и передаваемого сигналов в реальном времени был реализован графический интерфейс на базе **SDL2 + OpenGL + ImGui + ImPlot** (`gui/gui.h`, `gui/gui.cpp`, `gui/shared.h`).
-
-Интерфейс работает в главном потоке программы, а взаимодействие с PlutoSDR через SoapySDR вынесено в отдельные рабочие потоки (`run_device`). Обмен данными между потоками организован через общую структуру `SharedData` с использованием `std::mutex` (для буферов отсчетов и логов) и `std::atomic` (для флагов состояния, счетчиков буферов и параметров железа).
-
-Возможности разработанного GUI:
-
-- Отображение спектра, водопада, созвездия `I/Q`, осциллографа во времени и корреляции с эталоном TX.
-- Пауза, пошаговый просмотр кадров, переключение пресетов графиков и экспорт буфера RX в CSV.
-- Защита от запуска двух окон GUI одновременно при запуске двух процессов (`tx` и `rx`) с помощью файловой блокировки `GuiLock`.
-
-Передача принятого буфера из потока SDR в GUI:
-
+```bash
+./sdr -ip 192.168.2.1 -mode tx
+./sdr -ip 192.168.3.1 -mode rx
 ```
-if (sr > 0 && feed_rx_to_gui) {
-  {
-    std::lock_guard<std::mutex> lk(sh.mtx);
-    sh.rx.assign(rx_buffer.begin(), rx_buffer.begin() + 2 * sr);
+
+Для работы с устройством сделали отдельный класс `SDR` (`sdr/sdr.hpp`, `sdr/sdr.cpp`). В нём задаются драйвер, URI, частота и усиление:
+
+```cpp
+constexpr int sample_rate = 1e6;
+constexpr int rx_freq = 850e6;
+constexpr int tx_freq = 800e6;
+```
+
+```cpp
+SDR::SDR(std::string ip, SDRMode mode) : ip_(ip), mode_(mode) {
+  SoapySDR::Kwargs args;
+  args["driver"] = "plutosdr";
+  args["uri"] = "ip:" + ip;
+  args["direct"] = "0";
+  args["loopback"] = "0";
+  dev_ = SoapySDR::Device::make(args);
+
+  if (mode == SDRMode::Tx) {
+    dev_->setSampleRate(SOAPY_SDR_TX, 0, sample_rate);
+    dev_->setFrequency(SOAPY_SDR_TX, 0, tx_freq);
+    dev_->setGain(SOAPY_SDR_TX, 0, 50.0);
+  } else if (mode == SDRMode::Rx) {
+    dev_->setSampleRate(SOAPY_SDR_RX, 0, sample_rate);
+    dev_->setFrequency(SOAPY_SDR_RX, 0, rx_freq);
+    dev_->setGain(SOAPY_SDR_RX, 0, 50.0);
   }
-  sh.rx_seq.fetch_add(1, std::memory_order_relaxed);
-  sh.buffers.fetch_add(1, std::memory_order_relaxed);
 }
 ```
 
-Применение настроек усиления и частоты из GUI в потоке устройства:
+Передатчик заполняет буфер постоянными значениями I и Q и отправляет 300 буферов с паузой в 1 секунду:
 
-```
-if ((!dual_mode || !is_tx) && sh.rx_hw_dirty.exchange(false)) {
-  const double f = sh.rx_freq_hz.load();
-  const double g = sh.rx_gain_db.load();
-  SoapySDRDevice_setFrequency(sdr, SOAPY_SDR_RX, 0, f, NULL);
-  SoapySDRDevice_setGain(sdr, SOAPY_SDR_RX, 0, g);
+```cpp
+for (size_t k = 0; k < 2 * mtu; k += 2) {
+  txBuffer[k] = 777 << 4;
+  txBuffer[k + 1] = 666 << 4;
 }
 ```
 
-#### 2. Прием сырого QPSK-сигнала (без согласованного фильтра и синхронизации)
+```cpp
+for (size_t j = 0; j < iteration_count; j++) {
+  int flags = 0;
+  long long timeNs = mySdr.device()->getHardwareTime();
+  int samples = mySdr.device()->writeStream(txStream, buffs, mtu, flags,
+                                            timeNs, timeoutUs);
+  std::cout << "Samples sent: " << samples
+            << " timeNS: " << timeNs << "\n";
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+}
+```
 
-На данном этапе сигнал с передатчика (строка `Hello, world!`, модуляция QPSK, `sps = 10`, прямоугольный формирующий фильтр) передается по радиоканалу и принимается вторым PlutoSDR без применения согласованного фильтра и алгоритмов синхронизации.
+Приёмник читает буфер и пишет его в файл. Если `readStream` вернул ошибку, итерация не засчитывается:
 
-При наблюдении принятого сигнала в GUI видны следующие особенности реального радиоканала:
+```cpp
+for (size_t buffers_read = 0; buffers_read < iteration_count;) {
+  int flags = 0;
+  long long timeNs = 0;
+  int samples = mySdr.device()->readStream(rxStream, buffs, mtu, flags,
+                                           timeNs, timeoutUs);
+  if (samples < 0) {
+    continue;
+  }
 
-1. **Созвездие I/Q (эффект «кружка»):** вместо четырех четких точек QPSK по углам квадрантов на созвездии наблюдается **кольцо (кружок)**. Это происходит из-за расхождения частот опорных генераторов (CFO — Carrier Frequency Offset) между передающим и приемным PlutoSDR, вследствие чего фаза принимаемого сигнала непрерывно вращается.
-2. **Шум и отсутствие кадровой синхронизации:** без согласованного фильтра и поиска преамбулы точки созвездия размыты шумом, а прямое чтение бит с начала буфера дает случайный набор символов вместо исходной строки.
+  std::cout << "Samples readed: " << samples << "\n";
+  if (file.is_open()) {
+    file.write(reinterpret_cast<const char*>(rxBuffer.data()),
+               2 * samples * sizeof(int16_t));
+  }
+  buffers_read++;
+}
+```
 
-Для дальнейшего корректного декодирования сообщения на приемнике требуется реализовать согласованный фильтр, кадровую синхронизацию (по преамбуле Баркера) и компенсацию сдвига частоты и фазы (CFO / PLL).
+В этой версии принятые отсчёты писались в файл `txdata.bin`, потом имя исправили на `rxdata.pcm`. Также в отладке поправили частоты (850 МГц на приёмнике и 800 МГц на передатчике), выставили усиление 50 дБ, убрали `timestamp_every` и стали использовать `getHardwareTime()` для планирования передачи. Проверка `samples < 0` нужна, чтобы при таймауте буфер не записывался как нормальный.
 
-### Результат
+Вывод передатчика:
 
-Общий вид разработанного GUI-анализатора:
+```text
+Samples sent: <samples> timeNS: <timeNs>
+```
 
-![21.png](../images/21.png)
+Вывод приёмника:
+
+```text
+Samples readed: <samples>
+```
+
+#### Свертка
+
+На занятии разобрали свертку. Она используется для формирующего фильтра: каждый отсчёт входного сигнала умножается на коэффициенты фильтра и суммируется со сдвигом. Для I и Q считается отдельно:
+
+```cpp
+void convolve(const int16_t* in, size_t n, const int16_t* h, size_t h_len,
+              int16_t* out) {
+  for (size_t i = 0; i < n; i++) {
+    int32_t acc_i = 0, acc_q = 0;
+    for (size_t k = 0; k < h_len && k <= i; k++) {
+      acc_i += in[2 * (i - k)] * h[k];
+      acc_q += in[2 * (i - k) + 1] * h[k];
+    }
+    out[2 * i] = static_cast<int16_t>(acc_i);
+    out[2 * i + 1] = static_cast<int16_t>(acc_q);
+  }
+}
+```
+
+В проекте свертка применялась к сигналу после `upsample`:
+
+```cpp
+constexpr size_t sps = 10;
+
+std::vector<int16_t> h(sps, 1);
+convolve(up.data(), n_sym * sps, h.data(), h.size(), convolved.data());
+```
+
+Фильтр `h` из 10 единиц — простой прямоугольный. Свертка растягивает каждый символ на 10 отсчётов и задаёт форму импульса. Позже с этой же функцией сделали согласованный фильтр на приёмнике, только с нормировкой, чтобы не было переполнения `int16_t`.
+
+В результате получилось передавать и принимать IQ-отсчёты между двумя PlutoSDR, а также стало понятно, как работает свертка в тракте передачи.
